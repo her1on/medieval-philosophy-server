@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Финал{% endblock %}
+
+{% block content %}
+<section class="result-panel final-panel">
+  <p class="eyebrow">Маршрут завершен</p>
+  <h1>{{ title }}</h1>
+  <div class="result-score">{{ percent }}%</div>
+  <p>Баллы: {{ score }}. Правильно: {{ correct }}. Частично: {{ partial }}. Неправильно: {{ wrong }}.</p>
+  <p>Пройдено встреч: {{ answered }} из {{ total_steps }}.</p>
+
+  <div class="recommendations">
+    <h2>Что повторить</h2>
+    <ul>
+      {% for item in recommendations %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% if answer_log %}
+    <div class="answer-log">
+      <h2>Ваш маршрут</h2>
+      {% for item in answer_log %}
+        <article class="log-item">
+          <strong>{{ item.speaker }}: {{ item.topic }}</strong>
+          <p>{{ item.status_label }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="actions-row centered">
+    <a class="secondary-button" href="{{ url_for('game') }}">Вернуться к маршруту</a>
+    <form action="{{ url_for('reset') }}" method="post">
+      <button class="ghost-button" type="submit">Начать заново</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

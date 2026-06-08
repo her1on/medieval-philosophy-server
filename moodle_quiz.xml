@@ -1,0 +1,161 @@
+<?xml version='1.0' encoding='utf-8'?>
+<quiz>
+  <question type="category">
+    <category>
+      <text>$course$/Средневековая философия: открытые вопросы</text>
+    </category>
+  </question>
+  <question type="essay">
+    <name>1. Августин о времени</name>
+    <questiontext format="html">
+      <text>&lt;p&gt;&lt;strong&gt;Августин Блаженный.&lt;/strong&gt; Что включает истинное понимание времени у Августина?&lt;/p&gt;&lt;p&gt;Ответьте развернуто, своими словами.&lt;/p&gt;</text>
+    </questiontext>
+    <defaultgrade>1.0000000</defaultgrade>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>10</responsefieldlines>
+    <attachments>0</attachments>
+    <graderinfo format="html">
+      <text>У Августина истинное понимание времени связано с вечностью. Для человека время раскрывается через душу: память удерживает прошлое, внимание переживает настоящее, ожидание направлено к будущему. После грехопадения человек живет во времени, а истинное восприятие связано со спасением и вечностью Бога.</text>
+    </graderinfo>
+    <generalfeedback format="html">
+      <text>Для Августина время не просто часы: оно связано с душой, памятью, ожиданием и вечностью Бога.</text>
+    </generalfeedback>
+  </question>
+  <question type="essay">
+    <name>2. Августин: время и вечность Бога</name>
+    <questiontext format="html">
+      <text>&lt;p&gt;&lt;strong&gt;Августин Блаженный.&lt;/strong&gt; Почему истинное время у Августина связано с вечностью Бога?&lt;/p&gt;&lt;p&gt;Ответьте развернуто, своими словами.&lt;/p&gt;</text>
+    </questiontext>
+    <defaultgrade>1.0000000</defaultgrade>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>10</responsefieldlines>
+    <attachments>0</attachments>
+    <graderinfo format="html">
+      <text>У Августина Бог находится в вечности, а человек после грехопадения переживает время как изменчивое течение прошлого, настоящего и будущего. Поэтому истинное понимание времени возможно через отношение к вечности Бога: только вечность дает времени высший смысл и полноту.</text>
+    </graderinfo>
+    <generalfeedback format="html">
+      <text>Августин связывает человеческое время с душой, но его истинный смысл видит в вечности Бога.</text>
+    </generalfeedback>
+  </question>
+  <question type="essay">
+    <name>3. Боэций и проблема универсалий</name>
+    <questiontext format="html">
+      <text>&lt;p&gt;&lt;strong&gt;Боэций Аниций.&lt;/strong&gt; Обладают ли универсалии самостоятельным существованием в позиции реализма, связанной с Боэцием?&lt;/p&gt;&lt;p&gt;Ответьте развернуто, своими словами.&lt;/p&gt;</text>
+    </questiontext>
+    <defaultgrade>1.0000000</defaultgrade>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>10</responsefieldlines>
+    <attachments>0</attachments>
+    <graderinfo format="html">
+      <text>Да. В позиции реализма универсалии понимаются как общие понятия, обладающие самостоятельным существованием. Они существуют раньше отдельных вещей и независимо от них. Боэций относится к представителям реализма в споре об универсалиях.</text>
+    </graderinfo>
+    <generalfeedback format="html">
+      <text>В реализме универсалии обладают самостоятельным существованием; Боэций относится к этой линии.</text>
+    </generalfeedback>
+  </question>
+  <question type="essay">
+    <name>4. Проблема креационизма</name>
+    <questiontext format="html">
+      <text>&lt;p&gt;&lt;strong&gt;Философ.&lt;/strong&gt; Почему Бог не создал мир из первоматерии или из себя?&lt;/p&gt;&lt;p&gt;Ответьте развернуто, своими словами.&lt;/p&gt;</text>
+    </questiontext>
+    <defaultgrade>1.0000000</defaultgrade>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>10</responsefieldlines>
+    <attachments>0</attachments>
+    <graderinfo format="html">
+      <text>В креационизме Бог творит мир из ничего. Если бы мир был создан из первоматерии, материя оказалась бы вечной рядом с Богом. Если бы мир был создан из самого Бога, мир был бы частью Бога и равным ему. Средневековая философия подчеркивает: мир тварен, имеет начало и зависит от Творца.</text>
+    </graderinfo>
+    <generalfeedback format="html">
+      <text>Креационизм утверждает творение мира Богом из ничего: мир не вечен, не равен Богу и зависит от Творца.</text>
+    </generalfeedback>
+  </question>
+  <question type="essay">
+    <name>5. Фома Аквинский: Перводвигатель</name>
+    <questiontext format="html">
+      <text>&lt;p&gt;&lt;strong&gt;Фома Аквинский.&lt;/strong&gt; Почему движение не может осуществляться бесконечно и должен быть Перводвигатель?&lt;/p&gt;&lt;p&gt;Ответьте развернуто, своими словами.&lt;/p&gt;</text>
+    </questiontext>
+    <defaultgrade>1.0000000</defaultgrade>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>10</responsefieldlines>
+    <attachments>0</attachments>
+    <graderinfo format="html">
+      <text>Фома Аквинский рассуждает так: все движущееся приводится в движение чем-то другим. Нельзя уходить в бесконечную цепочку движущих причин, потому что тогда не было бы первого основания движения и не объяснилось бы настоящее движение. Поэтому должен быть Первый двигатель, который сам не нуждается в приведении в движение; это Бог.</text>
+    </graderinfo>
+    <generalfeedback format="html">
+      <text>Фома доказывает Бога через движение: цепь движущих причин требует первого основания — Перводвигателя.</text>
+    </generalfeedback>
+  </question>
+  <question type="essay">
+    <name>6. Фома Аквинский: вера и разум</name>
+    <questiontext format="html">
+      <text>&lt;p&gt;&lt;strong&gt;Фома Аквинский.&lt;/strong&gt; Как соотносятся вера и разум у Фомы Аквинского?&lt;/p&gt;&lt;p&gt;Ответьте развернуто, своими словами.&lt;/p&gt;</text>
+    </questiontext>
+    <defaultgrade>1.0000000</defaultgrade>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>10</responsefieldlines>
+    <attachments>0</attachments>
+    <graderinfo format="html">
+      <text>У Фомы Аквинского вера и разум различаются по методу, но не должны противоречить друг другу, потому что истина одна. Разум может доказывать некоторые истины, например существование Бога, и помогать богословию. Но есть сверхразумные истины откровения, которые принимаются верой.</text>
+    </graderinfo>
+    <generalfeedback format="html">
+      <text>У Фомы вера и разум различны, но согласуются: разум помогает понять часть истин, а откровение принимается верой.</text>
+    </generalfeedback>
+  </question>
+  <question type="essay">
+    <name>7. Проблема теодицеи</name>
+    <questiontext format="html">
+      <text>&lt;p&gt;&lt;strong&gt;Философ.&lt;/strong&gt; Почему есть зло, если Бог благой?&lt;/p&gt;&lt;p&gt;Ответьте развернуто, своими словами.&lt;/p&gt;</text>
+    </questiontext>
+    <defaultgrade>1.0000000</defaultgrade>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>10</responsefieldlines>
+    <attachments>0</attachments>
+    <graderinfo format="html">
+      <text>В средневековой теодицее зло объясняют не как равную Богу самостоятельную силу, а как недостаток или лишенность добра. Бог остается благим, а зло связано с ограниченностью тварного мира и неправильным выбором свободной воли человека.</text>
+    </graderinfo>
+    <generalfeedback format="html">
+      <text>Теодицея объясняет зло при благом Боге: зло понимают как недостаток добра и связывают со свободной волей.</text>
+    </generalfeedback>
+  </question>
+  <question type="essay">
+    <name>8. Оккам: универсалии как знаки</name>
+    <questiontext format="html">
+      <text>&lt;p&gt;&lt;strong&gt;Уильям Оккам.&lt;/strong&gt; Почему универсалии у Оккама — это знаки или имена?&lt;/p&gt;&lt;p&gt;Ответьте развернуто, своими словами.&lt;/p&gt;</text>
+    </questiontext>
+    <defaultgrade>1.0000000</defaultgrade>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>10</responsefieldlines>
+    <attachments>0</attachments>
+    <graderinfo format="html">
+      <text>Оккам связан с номинализмом. Для номинализма реально существуют единичные вещи, а универсалии не обладают самостоятельным существованием. Общие понятия — это имена, слова или знаки, которыми человек обозначает многие сходные вещи.</text>
+    </graderinfo>
+    <generalfeedback format="html">
+      <text>У Оккама универсалии — не отдельные сущности, а имена или знаки для многих единичных вещей.</text>
+    </generalfeedback>
+  </question>
+  <question type="essay">
+    <name>9. Реализм и номинализм</name>
+    <questiontext format="html">
+      <text>&lt;p&gt;&lt;strong&gt;Философ.&lt;/strong&gt; В чем различие реализма и номинализма в споре об универсалиях?&lt;/p&gt;&lt;p&gt;Ответьте развернуто, своими словами.&lt;/p&gt;</text>
+    </questiontext>
+    <defaultgrade>1.0000000</defaultgrade>
+    <responseformat>editor</responseformat>
+    <responserequired>1</responserequired>
+    <responsefieldlines>10</responsefieldlines>
+    <attachments>0</attachments>
+    <graderinfo format="html">
+      <text>Реализм утверждает, что универсалии обладают самостоятельным существованием, существуют раньше вещей и независимо от них. Номинализм отрицает самостоятельное существование универсалий: реальны только единичные вещи, а общие понятия являются именами или знаками, которые обозначают многие вещи.</text>
+    </graderinfo>
+    <generalfeedback format="html">
+      <text>Реализм делает универсалии самостоятельными сущностями, номинализм считает их именами для единичных вещей.</text>
+    </generalfeedback>
+  </question>
+</quiz>

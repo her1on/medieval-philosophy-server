@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block title %}Свободная карта философии{% endblock %}
+
+{% block content %}
+<section class="section-heading">
+  <p class="eyebrow">Свободная бродилка</p>
+  <h1>Карта средневековой философии</h1>
+  <p>
+    Кликайте мышкой по карте, чтобы ходить. Нажмите на фигурку философа,
+    чтобы начать диалог и получить вопрос. Нажмите на название локации,
+    например «Ворота», чтобы попасть в комнату подсказки и найти 3 предмета.
+  </p>
+</section>
+
+<section class="game-screen free-map-screen" aria-label="Свободная игровая карта">
+  <div
+    class="campus-map illustrated-map"
+    data-campus-map
+    style="--map-image: url('{{ url_for('static', filename='img/philosophy-map.png') }}');"
+  >
+    <div
+      class="student-token"
+      data-student
+      style="--student-x: {{ player_x }}%; --student-y: {{ player_y }}%;"
+      aria-label="Игрок"
+    >
+      <span class="student-head"></span>
+      <span class="student-body"></span>
+    </div>
+
+    {% for item in encounters %}
+      {% set is_completed = item.id in completed_ids %}
+      {% set has_item_hint = item.id in hint_ids %}
+      {% set is_philosopher_selected = encounter and current_mode == 'philosopher' and item.id == encounter.id %}
+      {% set is_hint_selected = encounter and current_mode == 'hint' and item.id == encounter.id %}
+      <div
+        class="map-character-form free-choice {% if is_completed %}done{% endif %} {% if is_philosopher_selected %}active{% endif %}"
+        style="--char-x: {{ item.map_x }}%; --char-y: {{ item.map_y }}%;"
+      >
+        <button
+          class="map-character {{ item.avatar_class }}"
+          type="button"
+          data-map-marker="true"
+          data-marker-kind="philosopher"
+          data-action="{{ url_for('approach', encounter_id=item.id) }}"
+          data-target-x="{{ item.map_x }}"
+          data-target-y="{{ item.map_y }}"
+          data-card-role="Философ"
+          data-card-title="{{ item.speaker }}"
+          data-card-meta="{{ item.role }}"
+          data-card-topic="{{ item.topic }}"
+          data-button-label="Подойти к философу"
+          aria-label="Подойти: {{ item.speaker }}"
+        >
+          <span class="mini-head"></span>
+          <span class="mini-body"></span>
+          <span class="talk-hint">{% if is_completed %}✓{% else %}?{% endif %}</span>
+        </button>
+      </div>
+
+      <button
+        class="map-location-hotspot {% if has_item_hint %}done{% endif %} {% if is_hint_selected %}active{% endif %}"
+        type="button"
+        style="--entry-x: {{ item.entry_x }}%; --entry-y: {{ item.entry_y }}%;"
+        data-map-marker="true"
+        data-marker-kind="hint"
+        data-action="{{ url_for('hint_location', encounter_id=item.id) }}"
+        data-target-x="{{ item.entry_target_x }}"
+        data-target-y="{{ item.entry_target_y }}"
+        data-card-role="Место подсказки"
+        data-card-title="{{ item.building }}"
+        data-card-meta="Подсказка к вопросу: {{ item.speaker }}"
+        data-card-topic="{{ item.topic }}"
+        data-button-label="{% if has_item_hint %}Посмотреть подсказку{% else %}Искать подсказку{% endif %}"
+        aria-label="Подсказка: {{ item.building }}"
+      >
+        <span>{{ item.building }}</span>
+        <small>{% if has_item_hint %}открыта{% else %}подсказка{% endif %}</small>
+      </button>
+    {% endfor %}
+
+    <div class="map-status" data-map-status>
+      {% if encounter and current_mode == 'philosopher' %}
+        Ученик подошел к философу: {{ encounter.speaker }}.
+      {% elif encounter and current_mode == 'hint' %}
+        Ученик вошел в место подсказки: «{{ encounter.building }}».
+      {% else %}
+        Кликните по земле, выберите философа или место подсказки.
+      {% endif %}
+    </div>
+
+    <aside class="map-choice-card" data-choice-card hidden>
+      <p class="eyebrow" data-choice-role>Выбор</p>
+      <h2 data-choice-title>Точка карты</h2>
+      <p data-choice-meta>Описание</p>
+      <p class="small-note" data-choice-topic>Тема</p>
+      <form method="post" data-travel-form>
+        <button class="primary-button" type="submit" data-choice-button>Перейти</button>
+      </form>
+    </aside>
+  </div>
+
+  <aside class="quest-panel map-journal">
+    <p class="eyebrow">Журнал путешествия</p>
+    <h2>Пройдено: {{ completed_count }} / {{ total_steps }}</h2>
+    <p class="hint-counter">Подсказки: {{ hint_count }} / {{ total_steps }}</p>
+    <p>Философы задают вопросы. Локации на карте открывают отдельную комнату подсказок: в ней нужно найти 3 предмета.</p>
+    <div class="journal-list">
+      {% for item in encounters %}
+        <div class="journal-row {% if item.id in completed_ids %}done{% endif %}">
+          <span>{{ item.speaker }}</span>
+          <div class="journal-badges">
+            <strong>{% if item.id in completed_ids %}завершено{% else %}доступно{% endif %}</strong>
+            <em>{% if item.id in hint_ids %}подсказка{% else %}нет подсказки{% endif %}</em>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </aside>
+</section>
+
+<section class="dialogue-card" id="dialogue">
+  {% if not encounter %}
+    <div class="dialogue-closed">
+      <h1>Выберите действие на карте</h1>
+      <p>
+        Нажмите на философа, чтобы поговорить и ответить на вопрос. Нажмите на
+        подпись локации, чтобы отдельно искать подсказку.
+      </p>
+    </div>
+  {% else %}
+    {% set has_hint = encounter.id in hint_ids %}
+    {% set found_objects = hint_found.get(encounter.id, []) %}
+    {% set object_total = encounter.hint_objects|length %}
+    <div class="scene-card {% if dialogue_phase in ['hint', 'hint_done'] %}hint-room-card hint-mode{% else %}{{ encounter.scene_class }}{% endif %}">
+      {% if dialogue_phase == "hint" %}
+        <div class="hidden-object-layer" aria-label="Мини-игра: найдите 3 предмета">
+          {% for obj in encounter.hint_objects %}
+            {% set is_found = obj.id in found_objects %}
+            <form
+              action="{{ url_for('find_object', encounter_id=encounter.id, object_id=obj.id) }}"
+              method="post"
+              class="hidden-object object-{{ obj.id }} {% if is_found %}found{% endif %}"
+              style="--item-x: {{ obj.x }}%; --item-y: {{ obj.y }}%; --item-size: {{ obj.size }}; --item-rotate: {{ obj.rotate }}deg;"
+            >
+              <button
+                type="submit"
+                {% if is_found %}disabled{% endif %}
+                aria-label="{% if is_found %}Найдено: {{ obj.label }}{% else %}Найти {{ obj.label }}{% endif %}"
+              >
+                <img src="{{ url_for('static', filename='img/items/' ~ obj.asset) }}" alt="">
+                <span class="sr-only">{{ obj.label }}</span>
+              </button>
+            </form>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="scene-dialogue-box">
+        <div class="scene-meta">
+          {% if dialogue_phase in ['hint', 'hint_done'] %}
+            <span>{{ encounter.building }}</span>
+            <span>Комната подсказок</span>
+          {% else %}
+            <span>{{ encounter.building }}</span>
+            <span>{{ encounter.speaker }}</span>
+          {% endif %}
+        </div>
+
+        {% if form_error %}
+          <div class="form-error compact-error">{{ form_error }}</div>
+        {% endif %}
+
+        {% if encounter.id in completed_ids and not feedback %}
+          {% set log_item = answer_log.get(encounter.id) %}
+          <p class="dialogue-speaker">{{ encounter.speaker }} говорит:</p>
+          <h1>Встреча уже завершена</h1>
+          {% if log_item %}
+            <p class="dialogue-line">Ваш ответ: {{ log_item.answer }}</p>
+          {% else %}
+            <p class="dialogue-line">Ответ уже был отправлен ранее.</p>
+          {% endif %}
+          {% if has_hint %}
+            <div class="hint-box">
+              <strong>Найденная подсказка:</strong>
+              <p>{{ encounter.hint }}</p>
+            </div>
+          {% endif %}
+          <div class="dialogue-actions">
+            <form action="{{ url_for('close_dialogue') }}" method="post">
+              <button class="secondary-button" type="submit">Вернуться к карте</button>
+            </form>
+          </div>
+        {% elif dialogue_phase == "greeting" and not feedback %}
+          <p class="dialogue-speaker">{{ encounter.speaker }} говорит:</p>
+          <h1>Привет, ученик</h1>
+          <p class="dialogue-line">{{ encounter.greeting }}</p>
+          {% if has_hint %}
+            <div class="hint-box">
+              <strong>Подсказка открыта:</strong>
+              <p>{{ encounter.hint }}</p>
+            </div>
+          {% endif %}
+          <div class="dialogue-actions">
+            <form action="{{ url_for('ask_question') }}" method="post">
+              <button class="secondary-button" type="submit">Слушать вопрос</button>
+            </form>
+            {% if not has_hint %}
+              <p class="small-note inline-note">Подсказку можно найти отдельно: вернитесь на карту и нажмите на подпись «{{ encounter.building }}».</p>
+            {% endif %}
+            <form action="{{ url_for('close_dialogue') }}" method="post">
+              <button class="ghost-button" type="submit">К карте</button>
+            </form>
+          </div>
+        {% elif dialogue_phase == "hint" and not feedback %}
+          <p class="dialogue-speaker">Место подсказки: {{ encounter.building }}</p>
+          <h1>Найдите 3 предмета</h1>
+          <p class="dialogue-line">
+            Осмотрите комнату и нажмите на спрятанные предметы. Когда найдете
+            все три, откроется подсказка к вопросу философа.
+          </p>
+          <div class="hidden-targets" aria-label="Что нужно найти">
+            <strong>Найти:</strong>
+            <ul>
+              {% for obj in encounter.hint_objects %}
+                <li class="{% if obj.id in found_objects %}found{% endif %}">
+                  <img src="{{ url_for('static', filename='img/items/' ~ obj.asset) }}" alt="">
+                  <span>{{ obj.label }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+          <p class="hidden-progress">Найдено: {{ found_objects|length }} / {{ object_total }}</p>
+          <div class="dialogue-actions">
+            <form action="{{ url_for('close_dialogue') }}" method="post">
+              <button class="ghost-button" type="submit">К карте</button>
+            </form>
+          </div>
+        {% elif dialogue_phase == "hint_done" and not feedback %}
+          <p class="dialogue-speaker">Подсказка найдена</p>
+          <h1>{{ encounter.building }}</h1>
+          <div class="hint-box">
+            <strong>Подсказка к вопросу: {{ encounter.speaker }}</strong>
+            <p>{{ encounter.hint }}</p>
+          </div>
+          <div class="dialogue-actions">
+            <form action="{{ url_for('approach', encounter_id=encounter.id) }}" method="post">
+              <button class="secondary-button" type="submit">Пойти к философу</button>
+            </form>
+            <form action="{{ url_for('close_dialogue') }}" method="post">
+              <button class="ghost-button" type="submit">К карте</button>
+            </form>
+          </div>
+        {% elif not feedback %}
+          <p class="dialogue-speaker">{{ encounter.speaker }} задает вопрос:</p>
+          <h1>{{ encounter.question }}</h1>
+          {% if has_hint %}
+            <details class="hint-box">
+              <summary><strong>Подсказка открыта</strong></summary>
+              <p>{{ encounter.hint }}</p>
+            </details>
+          {% else %}
+            <div class="hint-request">
+              <p>Подсказка находится отдельно на карте, в точке «{{ encounter.building }}».</p>
+              <form action="{{ url_for('close_dialogue') }}" method="post">
+                <button class="ghost-button" type="submit">К карте</button>
+              </form>
+            </div>
+          {% endif %}
+          <form action="{{ url_for('answer') }}" method="post" class="answer-form scene-answer-form">
+            <label for="answer_text">Ваш ответ</label>
+            <textarea
+              id="answer_text"
+              name="answer_text"
+              rows="4"
+              minlength="3"
+              required
+              placeholder="Напишите ответ своими словами."
+            ></textarea>
+            <button class="primary-button" type="submit">Ответить</button>
+          </form>
+        {% else %}
+          <p class="dialogue-speaker">{{ encounter.speaker }} говорит:</p>
+          <h1>{{ feedback.status_label }}</h1>
+          <div class="verdict-card verdict-{{ feedback.status }}">
+            <div class="verdict-seal" aria-hidden="true">
+              {% if feedback.status == 'correct' %}✓{% elif feedback.status == 'partial' %}~{% else %}!{% endif %}
+            </div>
+            <div>
+              <p class="eyebrow">Ответ сохранён</p>
+              <p>{{ feedback.status_label }}.</p>
+            </div>
+          </div>
+          {% if has_hint %}
+            <div class="hint-box">
+              <strong>Использованная подсказка:</strong>
+              <p>{{ encounter.hint }}</p>
+            </div>
+          {% endif %}
+          <div class="dialogue-actions">
+            <form action="{{ url_for('close_dialogue') }}" method="post">
+              <button class="secondary-button" type="submit">Вернуться к карте</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Средневековая философия{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='19') }}">
+    <script defer src="{{ url_for('static', filename='js/game.js', v='5') }}"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark">M</span>
+        <span>Средневековый университет</span>
+      </a>
+      <nav class="topnav" aria-label="Главная навигация">
+        <a href="{{ url_for('game') }}">Маршрут</a>
+        <a href="{{ url_for('final') }}">Финал</a>
+        <form class="nav-reset-form" action="{{ url_for('reset') }}" method="post">
+          <button class="nav-reset-button" type="submit">Начать заново</button>
+        </form>
+      </nav>
+    </header>
+
+    <main class="page">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <span>Очки: {{ global_score }}</span>
+      <span>Правильно: {{ global_correct }} / {{ global_answered }}</span>
+      <span>Частично: {{ global_partial }}</span>
+      <span>Пройдено: {{ global_position }} / {{ global_total }}</span>
+      <span>Подсказки: {{ global_hints }} / {{ global_total }}</span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Средневековая философия</title>
+  <style>
+    :root {
+      --ink: #2f261d;
+      --muted: #6e5b47;
+      --paper: #fff8e7;
+      --paper-deep: #ead8ad;
+      --brown: #5f371f;
+      --brown-dark: #3f2517;
+      --gold: #9a6c18;
+      --green: #2f5d50;
+      --blue: #344f6b;
+      --line: rgba(88, 58, 34, 0.25);
+      --shadow: rgba(34, 23, 14, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      color: var(--ink);
+      background:
+        repeating-linear-gradient(90deg, rgba(88,58,34,.05) 0 1px, transparent 1px 28px),
+        #e8dbc0;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .hidden { display: none !important; }
+
+    .intro {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background:
+        linear-gradient(rgba(255,248,231,.82), rgba(255,248,231,.76)),
+        url("static/img/philosophy-map.png") center / cover no-repeat;
+    }
+    .intro-card {
+      width: min(820px, 100%);
+      padding: clamp(24px, 5vw, 48px);
+      border: 1px solid rgba(154,108,24,.42);
+      border-radius: 10px;
+      background: rgba(255,250,240,.9);
+      box-shadow: 0 20px 46px rgba(45,36,25,.22);
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-family: Arial, sans-serif;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    h1, h2, p { margin-top: 0; }
+    h1 { font-size: clamp(2.2rem, 6vw, 5rem); line-height: .98; margin-bottom: 18px; }
+    h2 { font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.08; }
+    p { line-height: 1.5; }
+    .primary-btn, .secondary-btn, .ghost-btn {
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 7px;
+      font-family: Arial, sans-serif;
+      font-weight: 800;
+    }
+    .primary-btn { color: #fffaf0; background: var(--brown); }
+    .secondary-btn { color: var(--brown); background: var(--paper-deep); }
+    .ghost-btn { color: var(--brown); background: rgba(255,250,240,.86); border: 1px solid var(--line); }
+
+    .game {
+      height: 100vh;
+      display: grid;
+      grid-template-rows: 64px 1fr;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 16px 10px 140px;   /* место слева под фикс. кнопку «В меню» */
+      border-bottom: 3px solid rgba(88,58,34,.24);
+      background: rgba(255,250,240,.94);
+      box-shadow: 0 4px 14px rgba(45,36,25,.08);
+      font-family: Arial, sans-serif;
+      z-index: 20;
+    }
+    .brand { font-weight: 900; color: var(--brown); }
+    .hud {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 800;
+    }
+    .hud span {
+      padding: 6px 9px;
+      border: 1px solid rgba(154,108,24,.2);
+      border-radius: 999px;
+      background: rgba(234,216,173,.34);
+    }
+
+    .viewport {
+      position: relative;
+      overflow: hidden;
+      background: #22180f;
+      outline: none;
+      user-select: none;
+    }
+    .world {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 2400px;
+      height: 1352px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+    .map-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .world-shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 68%, rgba(45,36,25,.16)),
+        repeating-linear-gradient(0deg, rgba(45,36,25,.035) 0 1px, transparent 1px 26px);
+      z-index: 1;
+    }
+
+    .entity {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      z-index: 3;
+      text-align: center;
+      pointer-events: none;
+    }
+    .npc-sprite, .player-sprite {
+      position: relative;
+      width: 70px;
+      height: 88px;
+      margin-inline: auto;
+      filter: drop-shadow(0 7px 4px rgba(35,25,15,.28));
+    }
+    .npc-sprite { --robe: #59331f; --trim: #a1711b; --hair: #6c5a44; --beard: #d8c68f; }
+    .npc-sprite.augustine, .npc-sprite.augustine-dark, .npc-sprite.augustine-red { --hair:#8d806d; --beard:#d7c9a5; --robe:#5b3421; }
+    .npc-sprite.aquinas, .npc-sprite.aquinas-light, .npc-sprite.aquinas-gold { --hair:#3e3026; --beard:#c5b28c; --robe:#2e2a25; --trim:#c49a3a; }
+    .npc-sprite.ockham, .npc-sprite.boethius-ockham { --hair:#57483a; --beard:#b9aa8d; --robe:#4f3826; }
+    .npc-head, .npc-body, .player-head, .player-body { position: absolute; left: 50%; transform: translateX(-50%); }
+    .npc-head {
+      top: 8px; width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid rgba(88,58,34,.45); background: #ead0a0; z-index: 3;
+    }
+    .npc-head::before, .npc-head::after, .player-head::before, .player-head::after {
+      content:""; position:absolute; top: 12px; width: 4px; height: 4px; border-radius: 50%; background: var(--ink);
+    }
+    .npc-head::before, .player-head::before { left: 8px; }
+    .npc-head::after, .player-head::after { right: 8px; }
+    .npc-sprite::before {
+      content:""; position:absolute; left:50%; top: 2px; width: 42px; height: 34px;
+      transform: translateX(-50%); border-radius: 50% 50% 35% 35%;
+      background: var(--hair); box-shadow: -12px 10px 0 -5px var(--hair), 12px 10px 0 -5px var(--hair);
+      z-index: 2;
+    }
+    .npc-sprite::after {
+      content:""; position:absolute; left:50%; top: 34px; width: 25px; height: 22px;
+      transform: translateX(-50%); border-radius: 0 0 16px 16px; background: var(--beard); z-index: 4;
+    }
+    .npc-sprite.boethius-ockham .npc-head { box-shadow: 18px 3px 0 -5px #ead0a0; }
+    .npc-body {
+      bottom: 0; width: 58px; height: 48px; border-radius: 28px 28px 8px 8px;
+      border: 2px solid rgba(88,58,34,.36);
+      background:
+        linear-gradient(90deg, transparent 0 42%, var(--trim) 43% 57%, transparent 58%),
+        linear-gradient(0deg, rgba(45,36,25,.18) 0 19%, transparent 20%),
+        var(--robe);
+      z-index: 1;
+    }
+    .entity.done .npc-body { background: var(--green); }
+    .entity.near .npc-sprite, .hint-entity.near .hint-marker { animation: pulse 900ms ease-in-out infinite alternate; }
+
+    .hint-entity {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      pointer-events: none;
+      text-align: center;
+    }
+    .hint-marker {
+      display: grid;
+      gap: 0;
+      min-width: 116px;
+      padding: 8px 12px;
+      border: 1px solid rgba(154,108,24,.34);
+      border-radius: 999px;
+      color: var(--brown);
+      background: rgba(255,250,240,.9);
+      box-shadow: 0 5px 11px rgba(45,36,25,.12);
+      font-family: Arial, sans-serif;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .hint-marker small { color: var(--gold); font-size: .66rem; text-transform: uppercase; margin-top: 2px; }
+    .hint-entity.done .hint-marker { color: #fffaf0; background: rgba(47,93,80,.95); }
+
+    .player {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      z-index: 8;
+      will-change: left, top;
+      pointer-events: none;
+    }
+    .player-sprite { width: 62px; height: 86px; }
+    .player-sprite::before {
+      content:""; position:absolute; left:50%; top: 0; width: 34px; height: 19px;
+      transform: translateX(-50%); border: 2px solid rgba(88,58,34,.42); border-bottom:0;
+      border-radius: 18px 18px 4px 4px; background:#d9d0bb; z-index:4;
+    }
+    .player-head {
+      top: 9px; width: 30px; height: 30px; border-radius:50%;
+      border: 2px solid rgba(88,58,34,.45); background: #edd4a5; z-index: 3;
+    }
+    .player-body {
+      bottom: 0; width: 50px; height: 51px; border-radius: 22px 22px 8px 8px;
+      border: 2px solid rgba(88,58,34,.35);
+      background:
+        linear-gradient(90deg, transparent 0 43%, rgba(234,216,173,.8) 44% 56%, transparent 57%),
+        linear-gradient(0deg, #2b4058 0 24%, transparent 25%),
+        var(--blue);
+    }
+    .player-body::after {
+      content:""; position:absolute; right:-8px; top:18px; width:12px; height:20px;
+      border: 2px solid rgba(88,58,34,.4); border-radius:2px; background:#d8c68f;
+    }
+    .player.walking .player-sprite { animation: walkbob .32s ease-in-out infinite alternate; }
+
+    .prompt {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 12;
+      width: min(720px, calc(100% - 34px));
+      padding: 12px 16px;
+      border: 1px solid rgba(88,58,34,.25);
+      border-radius: 8px;
+      background: rgba(255,250,240,.92);
+      box-shadow: 0 10px 24px rgba(45,36,25,.18);
+      font-family: Arial, sans-serif;
+      font-weight: 800;
+      text-align: center;
+    }
+    .controls {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 12;
+      max-width: 360px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: var(--brown);
+      background: rgba(255,250,240,.86);
+      font-family: Arial, sans-serif;
+      font-size: .86rem;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(45,36,25,.14);
+    }
+    .minimap {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 12;
+      width: 180px;
+      height: 102px;
+      border: 2px solid rgba(88,58,34,.32);
+      border-radius: 8px;
+      overflow: hidden;
+      background: url("static/img/philosophy-map.png") center / cover no-repeat;
+      box-shadow: 0 6px 16px rgba(45,36,25,.18);
+    }
+    .mini-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      transform: translate(-50%, -50%);
+    }
+    .mini-player {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border: 2px solid #fffaf0;
+      border-radius: 50%;
+      background: var(--blue);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 2px rgba(45,36,25,.55);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(31,22,13,.58);
+    }
+    .modal-card {
+      width: min(1080px, 100%);
+      max-height: min(92vh, 900px);
+      overflow: auto;
+      border: 1px solid rgba(154,108,24,.42);
+      border-radius: 10px;
+      background: var(--paper);
+      box-shadow: 0 25px 70px rgba(0,0,0,.36);
+    }
+    .scene {
+      position: relative;
+      aspect-ratio: 597 / 512;
+      min-height: 520px;
+      overflow: hidden;
+      border-radius: 10px 10px 0 0;
+      background-image: url("static/img/dialogue-scenes.png");
+      background-repeat: no-repeat;
+      background-size: 300% 200%;
+      background-color: var(--paper-deep);
+    }
+    .scene-gate { background-position: 0% 0%; }
+    .scene-chapel { background-position: 50% 0%; }
+    .scene-courtyard { background-position: 100% 0%; }
+    .scene-debate { background-position: 0% 100%; }
+    .scene-library { background-position: 50% 100%; }
+    .scene-scriptorium { background-position: 100% 100%; }
+    .scene-box {
+      position: absolute;
+      left: 4.8%;
+      right: 4.8%;
+      bottom: 5.2%;
+      padding: clamp(14px, 2.4vw, 24px);
+      border: 1px solid rgba(88,58,34,.2);
+      border-radius: 8px;
+      background: rgba(255,250,240,.84);
+      backdrop-filter: blur(1px);
+    }
+    .scene-box h2 { margin-bottom: 8px; }
+    .dialogue-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid rgba(88,58,34,.25);
+      border-radius: 8px;
+      color: var(--ink);
+      background: rgba(255,250,240,.9);
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+    .hint-box, .verdict {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid rgba(88,58,34,.18);
+      border-radius: 8px;
+      background: rgba(234,216,173,.28);
+    }
+    .hint-box summary {
+      cursor: pointer;
+      color: var(--gold);
+      font-family: Arial, sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .hint-box summary + p { margin-top: 8px; }
+    .verdict.correct { border-color: rgba(47,93,80,.4); background: rgba(47,93,80,.12); }
+    .verdict.partial { border-color: rgba(154,108,24,.4); background: rgba(154,108,24,.12); }
+    .verdict.wrong { border-color: rgba(111,55,43,.36); background: rgba(111,55,43,.12); }
+
+    .hint-room {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      min-height: 540px;
+      overflow: hidden;
+      border-radius: 10px 10px 0 0;
+      background: url("static/img/hint-room.png") center / cover no-repeat;
+    }
+    .hint-room::after {
+      content:"";
+      position:absolute; inset:0;
+      pointer-events:none;
+      background: rgba(45,36,25,.06);
+    }
+    .hint-panel {
+      position: absolute;
+      left: 22px;
+      bottom: 22px;
+      z-index: 5;
+      width: min(420px, 46%);
+      padding: 14px;
+      border: 1px solid rgba(88,58,34,.2);
+      border-radius: 8px;
+      background: rgba(255,250,240,.86);
+    }
+    .object-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-family: Arial, sans-serif;
+      font-weight: 800;
+    }
+    .object-list span {
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(234,216,173,.6);
+    }
+    .object-list span.found { color: #fffaf0; background: var(--green); }
+    .hidden-object {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      z-index: 4;
+      width: clamp(30px, calc(var(--size) * .72px), 72px);
+      transform: translate(-50%, -50%) rotate(var(--rotate));
+      border: 0;
+      padding: 0;
+      background: transparent;
+    }
+    .hidden-object img {
+      width: 100%;
+      display: block;
+      filter: sepia(1) saturate(.2) brightness(.46) contrast(.64);
+      mix-blend-mode: multiply;
+      opacity: .38;
+    }
+    .hidden-object:hover img { opacity: .5; }
+    .hidden-object.found img { opacity: .16; filter: grayscale(1); }
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px 18px;
+      background: var(--paper);
+    }
+
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+    @keyframes walkbob { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+
+    @media (max-width: 760px) {
+      .topbar { min-height: 72px; align-items: flex-start; flex-direction: column; }
+      .game { grid-template-rows: 112px 1fr; }
+      .controls { left: 10px; right: 10px; max-width: none; }
+      .minimap { display: none; }
+      .scene, .hint-room { min-height: 430px; }
+      .hint-panel { width: calc(100% - 36px); }
+    }
+  </style>
+</head>
+<body>
+  <a href="https://her1on.github.io/philosophy-game/" style="position:fixed;top:12px;left:14px;z-index:9999;font-family:Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.02em;color:#5f371f;text-decoration:none;border:1px solid rgba(154,108,24,.45);padding:7px 13px;border-radius:7px;background:rgba(255,250,240,.94);box-shadow:0 3px 10px rgba(45,36,25,.15);">← В меню</a>
+  <section class="intro" id="intro">
+    <div class="intro-card">
+      <p class="eyebrow">Учебная бродилка</p>
+      <h1>Средневековая философия</h1>
+      <p>Ходите по большой карте университета, подходите к философам и местам подсказок. Рядом с объектом нажмите <b>E</b>, чтобы начать диалог или войти в комнату подсказки.</p>
+      <button class="primary-btn" id="startBtn" type="button">Начать</button>
+    </div>
+  </section>
+
+  <section class="game hidden" id="game">
+    <header class="topbar">
+      <div class="brand">Средневековый университет</div>
+      <div class="hud">
+        <span id="scoreHud">Очки: 0</span>
+        <span id="progressHud">Ответы: 0 / 9</span>
+        <span id="hintHud">Подсказки: 0 / 9</span>
+        <button class="ghost-btn" id="resetBtn" type="button">Начать заново</button>
+      </div>
+    </header>
+
+    <main class="viewport" id="viewport" tabindex="0" aria-label="Карта">
+      <div class="world" id="world">
+        <img class="map-image" src="static/img/philosophy-map.png" alt="">
+        <div class="world-shade"></div>
+        <div id="entities"></div>
+        <div class="player" id="player" aria-label="Ученик">
+          <div class="player-sprite">
+            <span class="player-head"></span>
+            <span class="player-body"></span>
+          </div>
+        </div>
+      </div>
+      <div class="controls">WASD / стрелки — ходить. Клик по земле — идти к точке. E или Enter — взаимодействовать рядом.</div>
+      <div class="minimap" id="minimap"><div class="mini-player" id="miniPlayer"></div></div>
+      <div class="prompt" id="prompt">Идите к философу или месту подсказки.</div>
+    </main>
+  </section>
+
+  <div class="modal hidden" id="modal"></div>
+
+  <script id="encounters-data" type="application/json">[{"id": "route-1", "order": 1, "speaker": "Августин Блаженный", "role": "Учитель о душе и времени", "avatar_class": "augustine", "look": "Философ в темной мантии с книгой у ворот университета.", "scene_class": "scene-gate", "greeting": "Привет, ученик. Ты пришел не просто сдать вопрос, а разобраться, почему время у Августина связано с внутренней жизнью человека. Ответь своими словами.", "building": "Ворота", "map_x": 13, "map_y": 55, "entry_x": 8, "entry_y": 74, "entry_target_x": 13, "entry_target_y": 63, "location": "Ворота средневекового университета", "topic": "Августин о времени", "question": "Что включает истинное понимание времени у Августина?", "model_answer": "У Августина истинное понимание времени связано с вечностью. Для человека время раскрывается через душу: память удерживает прошлое, внимание переживает настоящее, ожидание направлено к будущему. После грехопадения человек живет во времени, а истинное восприятие связано со спасением и вечностью Бога.", "source_context": "Источник: «Философия (Курс лекций)», раздел о средневековой философии. В тексте говорится, что душа человека не имеет пространственной координаты, но имеет ориентацию во времени; истинное понимание времени — вечность; время разворачивается как настоящее прошлого, настоящего и будущего; во времени душа получает волю, разум и память.", "semantic_rubric": {"correct_min": 3, "partial_min": 2, "points": [{"label": "Истинное время связано с вечностью", "signals": ["истинное время вечность", "истинное понимание времени вечность", "время связано с вечностью", "вечность бога", "настоящее в вечности"]}, {"label": "Время раскрывается в душе", "signals": ["время связано с душой", "душа во времени", "внутри человека", "внутреннее переживание времени", "душа имеет ориентацию во времени"]}, {"label": "Прошлое, настоящее и будущее удерживаются душой", "signals": ["память прошлое", "настоящее прошлого", "настоящее настоящего", "настоящее будущего", "ожидание будущего", "прошлое настоящее будущее"]}, {"label": "Память, внимание, ожидание", "signals": ["память внимание ожидание", "память разум воля", "память и воля", "ожидание", "внимание"]}]}, "explanation": "Для Августина время не просто часы: оно связано с душой, памятью, ожиданием и вечностью Бога.", "recommendation": "Повторите Августина о времени: душа, память, настоящее прошлого/настоящего/будущего, вечность.", "hint": "время, душа, память", "hint_objects": [{"id": "scroll", "label": "свиток", "asset": "scroll.svg", "x": 65, "y": 16, "size": 58, "rotate": -13}, {"id": "key", "label": "ключ", "asset": "key.svg", "x": 22, "y": 18, "size": 56, "rotate": 18}, {"id": "seal", "label": "печать", "asset": "seal.svg", "x": 82, "y": 20, "size": 50, "rotate": -7}]}, {"id": "route-2", "order": 2, "speaker": "Августин Блаженный", "role": "Магистр вечности", "avatar_class": "augustine-red", "look": "Августин с раскрытой книгой размышляет о душе и Боге.", "scene_class": "scene-chapel", "greeting": "Привет, ученик. Теперь вопрос тоньше: почему простое течение дней еще не дает истинного понимания времени? Попробуй связать время с вечностью Бога.", "building": "Монастырь", "map_x": 25, "map_y": 36, "entry_x": 18, "entry_y": 21, "entry_target_x": 25, "entry_target_y": 44, "location": "Монастырский двор", "topic": "Августин: время и вечность Бога", "question": "Почему истинное время у Августина связано с вечностью Бога?", "model_answer": "У Августина Бог находится в вечности, а человек после грехопадения переживает время как изменчивое течение прошлого, настоящего и будущего. Поэтому истинное понимание времени возможно через отношение к вечности Бога: только вечность дает времени высший смысл и полноту.", "source_context": "Источник: «Философия (Курс лекций)», раздел о средневековой философии. В материале сказано, что истинное понимание времени — вечность, человек после грехопадения переживает время как настоящее прошлого, настоящего и будущего, а спасение дает истинное восприятие.", "semantic_rubric": {"correct_min": 3, "partial_min": 2, "points": [{"label": "Бог связан с вечностью", "signals": ["бог вечен", "вечность бога", "бог в вечности", "бог вне времени", "божественная вечность"]}, {"label": "Человеческое время изменчиво", "signals": ["человек во времени", "прошлое настоящее будущее", "изменчивое время", "после грехопадения время", "время течет"]}, {"label": "Истинное понимание выше обычного течения времени", "signals": ["истинное понимание вечность", "истинное время вечность", "высший смысл времени", "понять время через вечность"]}, {"label": "Спасение или обращение к Богу", "signals": ["спасение", "обращение к богу", "истинное восприятие", "душа к богу", "через бога"]}]}, "explanation": "Августин связывает человеческое время с душой, но его истинный смысл видит в вечности Бога.", "recommendation": "Повторите связь времени, души, грехопадения, спасения и вечности у Августина.", "hint": "вечность, Бог, время", "hint_objects": [{"id": "lantern", "label": "фонарь", "asset": "lantern.svg", "x": 17, "y": 18, "size": 60, "rotate": -3}, {"id": "book", "label": "книга", "asset": "book.svg", "x": 50, "y": 15, "size": 58, "rotate": 10}, {"id": "ring", "label": "перстень", "asset": "ring.svg", "x": 77, "y": 21, "size": 48, "rotate": -15}]}, {"id": "route-3", "order": 3, "speaker": "Боэций Аниций", "role": "Магистр универсалий", "avatar_class": "boethius-ockham", "look": "Философ у каменной капеллы держит рукопись о логике и понятиях.", "scene_class": "scene-courtyard", "greeting": "Привет, ученик. Сегодня мы спорим об универсалиях. От твоего ответа зависит, понял ли ты, что именно считали реальным средневековые реалисты.", "building": "Капелла", "map_x": 42, "map_y": 34, "entry_x": 36, "entry_y": 22, "entry_target_x": 42, "entry_target_y": 43, "location": "Капелла размышлений", "topic": "Боэций и проблема универсалий", "question": "Обладают ли универсалии самостоятельным существованием в позиции реализма, связанной с Боэцием?", "model_answer": "Да. В позиции реализма универсалии понимаются как общие понятия, обладающие самостоятельным существованием. Они существуют раньше отдельных вещей и независимо от них. Боэций относится к представителям реализма в споре об универсалиях.", "source_context": "Источник: «Философия (Курс лекций)», раздел «Проблема универсалий». Там сказано, что универсалии — общие понятия; реалисты считали, что универсалии обладают самостоятельным существованием, существуют раньше вещей и независимо от них; среди представителей реализма назван Северин Боэций.", "semantic_rubric": {"correct_min": 3, "partial_min": 2, "points": [{"label": "Универсалии — общие понятия", "signals": ["универсалии общие понятия", "общие понятия", "общее понятие", "понятие человек", "то что общее для многих"]}, {"label": "В реализме они существуют самостоятельно", "signals": ["существуют самостоятельно", "самостоятельное существование", "реально существуют", "обладают самостоятельным существованием", "существуют сами по себе"]}, {"label": "Они раньше или независимо от вещей", "signals": ["раньше вещей", "до вещей", "независимо от вещей", "вне отдельных вещей", "не зависят от частных вещей"]}, {"label": "Боэций связан с реализмом", "signals": ["боэций реалист", "боэций представитель реализма", "северин боэций", "боэций считал", "у боэция"]}]}, "explanation": "В реализме универсалии обладают самостоятельным существованием; Боэций относится к этой линии.", "recommendation": "Повторите спор об универсалиях: реализм, номинализм, концептуализм.", "hint": "универсалии, реализм, общее", "hint_objects": [{"id": "scroll", "label": "свиток", "asset": "scroll.svg", "x": 72, "y": 16, "size": 58, "rotate": -9}, {"id": "astrolabe", "label": "астролябия", "asset": "astrolabe.svg", "x": 23, "y": 19, "size": 60, "rotate": 8}, {"id": "key", "label": "ключ", "asset": "key.svg", "x": 87, "y": 22, "size": 54, "rotate": 28}]}, {"id": "route-4", "order": 4, "speaker": "Философ", "role": "Магистр креационизма", "avatar_class": "anselm", "look": "Средневековый магистр у скриптория задает вопрос о творении мира.", "scene_class": "scene-scriptorium", "greeting": "Привет, ученик. Этот вопрос часто путают: важно объяснить не просто, что Бог создал мир, а почему мир не создан из готовой материи и не является частью Бога.", "building": "Скрипторий", "map_x": 55, "map_y": 35, "entry_x": 52, "entry_y": 22, "entry_target_x": 55, "entry_target_y": 43, "location": "Скрипторий творения", "topic": "Проблема креационизма", "question": "Почему Бог не создал мир из первоматерии или из себя?", "model_answer": "В креационизме Бог творит мир из ничего. Если бы мир был создан из первоматерии, материя оказалась бы вечной рядом с Богом. Если бы мир был создан из самого Бога, мир был бы частью Бога и равным ему. Средневековая философия подчеркивает: мир тварен, имеет начало и зависит от Творца.", "source_context": "Источник: «Философия (Курс лекций)», раздел о средневековой философии. В материале сказано, что Бог един, абсолютен и трансцендентен миру; Бог является творцом мира; креационизм понимает мир как сотворенный Богом из ничего, поэтому мир не имеет самостоятельной основы и нуждается в Боге.", "semantic_rubric": {"correct_min": 3, "partial_min": 2, "points": [{"label": "Творение из ничего", "signals": ["из ничего", "творит из ничего", "создал из ничего", "не из материи", "ex nihilo"]}, {"label": "Первоматерия не вечна рядом с Богом", "signals": ["материя не вечна", "первоматерия не вечная", "иначе была бы вечная материя", "не было готовой материи", "нет вечной материи рядом с богом"]}, {"label": "Мир не является частью Бога", "signals": ["не из себя", "мир не часть бога", "не равен богу", "не является богом", "бог трансцендентен миру"]}, {"label": "Мир зависит от Творца", "signals": ["мир зависит от бога", "тварный мир", "имеет начало", "творец", "сотворенный мир"]}]}, "explanation": "Креационизм утверждает творение мира Богом из ничего: мир не вечен, не равен Богу и зависит от Творца.", "recommendation": "Повторите креационизм: творение из ничего, тварность мира, отличие мира от Бога.", "hint": "креационизм, творение", "hint_objects": [{"id": "quill", "label": "перо", "asset": "quill.svg", "x": 21, "y": 18, "size": 56, "rotate": 24}, {"id": "book", "label": "книга", "asset": "book.svg", "x": 79, "y": 17, "size": 56, "rotate": -8}, {"id": "hourglass", "label": "часы", "asset": "hourglass.svg", "x": 88, "y": 22, "size": 48, "rotate": 7}]}, {"id": "route-5", "order": 5, "speaker": "Фома Аквинский", "role": "Магистр Перводвигателя", "avatar_class": "aquinas", "look": "Доминиканский мыслитель у зала диспутов объясняет доказательства бытия Бога.", "scene_class": "scene-debate", "greeting": "Привет, ученик. В зале диспутов тебе нужно показать ход рассуждения: почему движение требует первого основания, а не уходит в бесконечность.", "building": "Зал диспутов", "map_x": 72, "map_y": 34, "entry_x": 66, "entry_y": 24, "entry_target_x": 72, "entry_target_y": 42, "location": "Зал диспутов", "topic": "Фома Аквинский: Перводвигатель", "question": "Почему движение не может осуществляться бесконечно и должен быть Перводвигатель?", "model_answer": "Фома Аквинский рассуждает так: все движущееся приводится в движение чем-то другим. Нельзя уходить в бесконечную цепочку движущих причин, потому что тогда не было бы первого основания движения и не объяснилось бы настоящее движение. Поэтому должен быть Первый двигатель, который сам не нуждается в приведении в движение; это Бог.", "source_context": "Источник: «Философия (Курс лекций)», раздел об идее Бога и доказательствах бытия Бога. В материале сказано, что средневековая философия обсуждала доказательство бытия Бога, а среди наиболее известных — доказательства Фомы Аквинского. В учебной традиции первое доказательство Фомы строится от движения к Перводвигателю.", "semantic_rubric": {"correct_min": 3, "partial_min": 2, "points": [{"label": "Все движимое движется другим", "signals": ["все движимое движется другим", "движение от другого", "что-то приводит в движение", "движущееся приводится", "движение имеет причину"]}, {"label": "Бесконечная цепочка не объясняет движение", "signals": ["нельзя бесконечно", "бесконечная цепь невозможна", "не может уходить в бесконечность", "бесконечный ряд причин", "иначе не будет начала"]}, {"label": "Нужно первое основание движения", "signals": ["первое основание", "первая причина движения", "начало движения", "первый двигатель", "перводвигатель"]}, {"label": "Перводвигатель — Бог", "signals": ["перводвигатель бог", "это бог", "первый двигатель бог", "бог как причина", "бог является перводвигателем"]}]}, "explanation": "Фома доказывает Бога через движение: цепь движущих причин требует первого основания — Перводвигателя.", "recommendation": "Повторите доказательство Фомы от движения к Перводвигателю.", "hint": "движение, причина, Перводвигатель", "hint_objects": [{"id": "astrolabe", "label": "астролябия", "asset": "astrolabe.svg", "x": 29, "y": 20, "size": 60, "rotate": -11}, {"id": "book", "label": "книга", "asset": "book.svg", "x": 58, "y": 15, "size": 58, "rotate": 12}, {"id": "lantern", "label": "фонарь", "asset": "lantern.svg", "x": 83, "y": 19, "size": 48, "rotate": -3}]}, {"id": "route-6", "order": 6, "speaker": "Фома Аквинский", "role": "Магистр веры и разума", "avatar_class": "aquinas-light", "look": "Фома Аквинский у аудитории говорит о согласии философии и богословия.", "scene_class": "scene-library", "greeting": "Привет, ученик. Здесь важно не противопоставить веру и разум слишком грубо. Средневековая мысль искала их связь и границы.", "building": "Аудитория", "map_x": 88, "map_y": 35, "entry_x": 88, "entry_y": 22, "entry_target_x": 88, "entry_target_y": 43, "location": "Аудитория веры и разума", "topic": "Фома Аквинский: вера и разум", "question": "Как соотносятся вера и разум у Фомы Аквинского?", "model_answer": "У Фомы Аквинского вера и разум различаются по методу, но не должны противоречить друг другу, потому что истина одна. Разум может доказывать некоторые истины, например существование Бога, и помогать богословию. Но есть сверхразумные истины откровения, которые принимаются верой.", "source_context": "Источник: «Философия (Курс лекций)», раздел о средневековой философии. В материале сказано, что Фома Аквинский различал религию и философию по методу и частично по предмету; если есть противоречие между учениями, надо искать ошибку в логике либо считать религиозный текст сверхразумным. Также у Августина сформулирована идея: вера нуждается в разуме, дающем понимание Божественного знания.", "semantic_rubric": {"correct_min": 3, "partial_min": 2, "points": [{"label": "Вера и разум различаются", "signals": ["разные методы", "различаются по методу", "вера и разум разные", "философия и религия различны", "разные области"]}, {"label": "Они не должны противоречить", "signals": ["не противоречат", "истина одна", "гармония веры и разума", "согласовать веру и разум", "разум помогает вере"]}, {"label": "Разум может доказывать часть истин", "signals": ["разум доказывает", "доказать существование бога", "доказательства бытия бога", "познается разумом", "философия помогает"]}, {"label": "Есть сверхразумные истины откровения", "signals": ["сверхразумные истины", "откровение", "истины веры", "принимаются верой", "выше разума"]}]}, "explanation": "У Фомы вера и разум различны, но согласуются: разум помогает понять часть истин, а откровение принимается верой.", "recommendation": "Повторите Фому о вере и разуме: различие методов, согласие истин, роль откровения.", "hint": "вера, разум, откровение", "hint_objects": [{"id": "quill", "label": "перо", "asset": "quill.svg", "x": 68, "y": 16, "size": 56, "rotate": 22}, {"id": "scroll", "label": "свиток", "asset": "scroll.svg", "x": 27, "y": 16, "size": 58, "rotate": -18}, {"id": "seal", "label": "печать", "asset": "seal.svg", "x": 88, "y": 22, "size": 48, "rotate": 10}]}, {"id": "route-7", "order": 7, "speaker": "Философ", "role": "Магистр теодицеи", "avatar_class": "augustine-dark", "look": "Средневековый философ в монашеской мантии держит книгу о добре и зле.", "scene_class": "scene-chapel", "greeting": "Привет, ученик. Перед тобой трудный вопрос: если Бог благой, почему мир не свободен от зла? Отвечай по смыслу, без заученных фраз.", "building": "Келья", "map_x": 24, "map_y": 68, "entry_x": 20, "entry_y": 86, "entry_target_x": 24, "entry_target_y": 76, "location": "Келья размышлений", "topic": "Проблема теодицеи", "question": "Почему есть зло, если Бог благой?", "model_answer": "В средневековой теодицее зло объясняют не как равную Богу самостоятельную силу, а как недостаток или лишенность добра. Бог остается благим, а зло связано с ограниченностью тварного мира и неправильным выбором свободной воли человека.", "source_context": "Источник: «Философия (Курс лекций)», раздел о средневековой философии. В материале проблема теодицеи поставлена как вопрос: почему существует зло, если Бог является благом; физическое зло понимается как порок, нравственное — как грех; выбор человека связан с внутренним самоопределением и волей.", "semantic_rubric": {"correct_min": 3, "partial_min": 2, "points": [{"label": "Теодицея оправдывает благого Бога перед фактом зла", "signals": ["бог благой но есть зло", "почему есть зло", "оправдание бога", "теодицея", "бог не виноват"]}, {"label": "Зло как недостаток добра", "signals": ["недостаток добра", "отсутствие добра", "лишенность добра", "зло не самостоятельная сила", "зло не равно богу"]}, {"label": "Свободная воля человека", "signals": ["свободная воля", "выбор человека", "человек выбирает", "неправильный выбор", "воля человека"]}, {"label": "Грех и ограниченность тварного мира", "signals": ["грех", "тварный мир", "ограниченность мира", "порок", "мир не совершенен"]}]}, "explanation": "Теодицея объясняет зло при благом Боге: зло понимают как недостаток добра и связывают со свободной волей.", "recommendation": "Повторите теодицею: зло, благо, грех, свободная воля, недостаток добра.", "hint": "теодицея, зло, благо", "hint_objects": [{"id": "book", "label": "книга", "asset": "book.svg", "x": 24, "y": 18, "size": 58, "rotate": -8}, {"id": "quill", "label": "перо", "asset": "quill.svg", "x": 72, "y": 19, "size": 56, "rotate": 20}, {"id": "lantern", "label": "фонарь", "asset": "lantern.svg", "x": 86, "y": 24, "size": 50, "rotate": -5}]}, {"id": "route-8", "order": 8, "speaker": "Уильям Оккам", "role": "Магистр имен и знаков", "avatar_class": "ockham", "look": "Оккам у библиотеки держит рукопись и спорит о природе общих понятий.", "scene_class": "scene-scriptorium", "greeting": "Привет, ученик. Мой вопрос о номинализме. Важно показать, почему общее понятие не вещь, стоящая отдельно от единичных предметов.", "building": "Библиотека", "map_x": 48, "map_y": 72, "entry_x": 48, "entry_y": 88, "entry_target_x": 48, "entry_target_y": 80, "location": "Библиотека Оккама", "topic": "Оккам: универсалии как знаки", "question": "Почему универсалии у Оккама — это знаки или имена?", "model_answer": "Оккам связан с номинализмом. Для номинализма реально существуют единичные вещи, а универсалии не обладают самостоятельным существованием. Общие понятия — это имена, слова или знаки, которыми человек обозначает многие сходные вещи.", "source_context": "Источник: «Философия (Курс лекций)», раздел «Проблема универсалий». В тексте говорится, что номинализм считает универсалии не самостоятельными сущностями, а названиями, тем, что говорится о многих вещах; реальным существованием обладают единичные вещи; среди представителей назван Уильям Оккам.", "semantic_rubric": {"correct_min": 3, "partial_min": 2, "points": [{"label": "Оккам связан с номинализмом", "signals": ["оккам номинализм", "оккам номиналист", "уильям оккам", "позиция номинализма", "номиналисты"]}, {"label": "Реальны единичные вещи", "signals": ["реальны единичные вещи", "существуют отдельные вещи", "есть только отдельные предметы", "вася петя", "вася и петя", "конкретные вещи"]}, {"label": "Универсалии не существуют самостоятельно", "signals": ["не существуют самостоятельно", "нет самостоятельного существования", "не отдельная сущность", "не существуют сами по себе", "не реальная вещь", "самого понятия человек не существует", "понятие человек не существует", "нет понятия человек"]}, {"label": "Универсалии — имена, слова или знаки", "signals": ["имена", "знаки", "слова", "названия", "обозначают многие вещи", "понятие придумали", "человек это имя", "человек это название", "имя для многих", "название для многих"]}]}, "explanation": "У Оккама универсалии — не отдельные сущности, а имена или знаки для многих единичных вещей.", "recommendation": "Повторите номинализм Оккама: единичные вещи, имена, знаки, отсутствие самостоятельных универсалий.", "hint": "Оккам, номинализм, универсалии", "hint_objects": [{"id": "book", "label": "книга", "asset": "book.svg", "x": 20, "y": 17, "size": 56, "rotate": 6}, {"id": "astrolabe", "label": "астролябия", "asset": "astrolabe.svg", "x": 52, "y": 18, "size": 56, "rotate": -8}, {"id": "seal", "label": "печать", "asset": "seal.svg", "x": 80, "y": 21, "size": 50, "rotate": 12}]}, {"id": "route-9", "order": 9, "speaker": "Философ", "role": "Магистр спора об универсалиях", "avatar_class": "boethius-ockham", "look": "Средневековый философ у архива сравнивает реализм и номинализм.", "scene_class": "scene-debate", "greeting": "Привет, ученик. Последний спор требует сравнения. Не называй только термины: объясни, чем отличается реализм от номинализма.", "building": "Архив", "map_x": 62, "map_y": 66, "entry_x": 78, "entry_y": 88, "entry_target_x": 76, "entry_target_y": 79, "location": "Архив логики", "topic": "Реализм и номинализм", "question": "В чем различие реализма и номинализма в споре об универсалиях?", "model_answer": "Реализм утверждает, что универсалии обладают самостоятельным существованием, существуют раньше вещей и независимо от них. Номинализм отрицает самостоятельное существование универсалий: реальны только единичные вещи, а общие понятия являются именами или знаками, которые обозначают многие вещи.", "source_context": "Источник: «Философия (Курс лекций)», раздел «Проблема универсалий». В тексте сказано: реалисты считали, что универсалии имеют самостоятельное существование, существуют раньше вещей и независимо от них; номиналисты считали, что универсалии — лишь названия, а реально существуют единичные вещи. Среди реалистов назван Боэций, среди номиналистов — Уильям Оккам.", "semantic_rubric": {"correct_min": 4, "partial_min": 2, "points": [{"label": "Реализм признает самостоятельные универсалии", "signals": ["реализм универсалии существуют", "реалисты считают что универсалии существуют", "самостоятельное существование универсалий", "существуют до вещей", "раньше вещей", "понятие человек существует само по себе", "общее понятие существует само", "понятия существуют сами"]}, {"label": "Номинализм отрицает самостоятельные универсалии", "signals": ["номинализм отрицает", "универсалии не существуют самостоятельно", "нет универсалий как сущностей", "универсалии не отдельная вещь", "самого понятия человек не существует", "понятия человек не существует", "понятие не существует", "нет понятия человек"]}, {"label": "Реальны единичные вещи", "signals": ["реальны единичные вещи", "только отдельные вещи", "конкретные предметы", "вася и петя", "единичные предметы"]}, {"label": "Универсалии как имена или знаки", "signals": ["имена", "знаки", "названия", "слова", "обозначают многие вещи", "человек это имя", "человек это название", "имя для многих", "название для многих", "люди придумали понятие", "понятие придумали в голове"]}]}, "explanation": "Реализм делает универсалии самостоятельными сущностями, номинализм считает их именами для единичных вещей.", "recommendation": "Повторите различие реализма и номинализма в споре об универсалиях.", "hint": "реализм, номинализм, универсалии", "hint_objects": [{"id": "scroll", "label": "свиток", "asset": "scroll.svg", "x": 34, "y": 17, "size": 58, "rotate": -10}, {"id": "hourglass", "label": "часы", "asset": "hourglass.svg", "x": 62, "y": 20, "size": 54, "rotate": 6}, {"id": "ring", "label": "перстень", "asset": "ring.svg", "x": 84, "y": 20, "size": 48, "rotate": -12}]}]</script>
+  <script>
+    const ENCOUNTERS = JSON.parse(document.getElementById('encounters-data').textContent);
+    const MAP = { w: 2400, h: 1352 };
+    const POINTS_PER_CORRECT = 10;
+    const POINTS_PER_PARTIAL = 5;
+    const STORAGE_KEY = 'medieval-philosophy-static-v2';
+
+    const STOP_WORDS = new Set(['это','что','как','для','при','или','его','она','они','оно','был','была','были','есть','через','себя','свой','свои','между','поэтому','также']);
+    const COMMON_ENDINGS = ['иями','ями','ами','ого','ему','ыми','ими','ая','яя','ое','ее','ые','ие','ой','ей','ам','ям','ах','ях','ом','ем','ия','ий','ый','ать','ять','ться','ся','а','я','ы','и','е','у','ю'];
+    const BLOCKED = [];
+
+    const els = {
+      intro: document.getElementById('intro'),
+      game: document.getElementById('game'),
+      startBtn: document.getElementById('startBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      viewport: document.getElementById('viewport'),
+      world: document.getElementById('world'),
+      entities: document.getElementById('entities'),
+      player: document.getElementById('player'),
+      prompt: document.getElementById('prompt'),
+      modal: document.getElementById('modal'),
+      scoreHud: document.getElementById('scoreHud'),
+      progressHud: document.getElementById('progressHud'),
+      hintHud: document.getElementById('hintHud'),
+      minimap: document.getElementById('minimap'),
+      miniPlayer: document.getElementById('miniPlayer')
+    };
+
+    const game = {
+      started: false,
+      player: { x: pctX(8), y: pctY(82), moving: false },
+      cam: { x: 0, y: 0 },
+      keys: {},
+      target: null,
+      near: null,
+      entities: [],
+      state: loadState(),
+      lastTime: 0,
+      raf: null
+    };
+
+    function defaultState() {
+      return { score: 0, correct: 0, partial: 0, wrong: 0, completed: {}, hints: {}, found: {}, answers: {} };
+    }
+    function loadState() {
+      try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; }
+      catch { return defaultState(); }
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(game.state)); }
+    function pctX(value) { return MAP.w * value / 100; }
+    function pctY(value) { return MAP.h * value / 100; }
+
+    function normalizeText(text) {
+      return String(text || '').toLowerCase().replaceAll('ё','е')
+        .replace(/[^a-zа-я0-9\s-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    function meaningTerms(text) {
+      const terms = [];
+      for (const rawWord of normalizeText(text).split(' ')) {
+        if (rawWord.length < 3 || STOP_WORDS.has(rawWord)) continue;
+        let stem = rawWord;
+        for (const ending of COMMON_ENDINGS) {
+          if (stem.endsWith(ending) && stem.length - ending.length >= 4) {
+            stem = stem.slice(0, -ending.length);
+            break;
+          }
+        }
+        terms.push(stem);
+      }
+      return new Set(terms);
+    }
+    function termsOverlap(signalTerms, answerTerms) {
+      let overlap = 0;
+      for (const signalTerm of signalTerms) {
+        for (const answerTerm of answerTerms) {
+          if (answerTerm === signalTerm || answerTerm.startsWith(signalTerm) || signalTerm.startsWith(answerTerm)) {
+            overlap += 1;
+            break;
+          }
+        }
+      }
+      return overlap;
+    }
+    function signalPresent(signal, normalizedAnswer, answerTerms) {
+      const normalizedSignal = normalizeText(signal);
+      if (normalizedSignal && normalizedAnswer.includes(normalizedSignal)) return true;
+      const signalTerms = meaningTerms(signal);
+      if (!signalTerms.size) return false;
+      const overlap = termsOverlap(signalTerms, answerTerms);
+      if (signalTerms.size <= 2) return overlap === signalTerms.size;
+      return overlap >= 3 || overlap / signalTerms.size >= 0.6;
+    }
+    function evaluateAnswer(answer, encounter) {
+      const normalized = normalizeText(answer);
+      const terms = meaningTerms(answer);
+      const rubric = encounter.semantic_rubric || { correct_min: 1, partial_min: 1, points: [] };
+      const covered = [];
+      for (const point of rubric.points || []) {
+        if ((point.signals || []).some(signal => signalPresent(signal, normalized, terms))) {
+          covered.push(point.label);
+        }
+      }
+      const correctMin = rubric.correct_min || Math.max(1, (rubric.points || []).length - 1);
+      const partialMin = rubric.partial_min || 1;
+      if (covered.length >= correctMin) return { status: 'correct', label: 'Правильно', points: POINTS_PER_CORRECT };
+      if (covered.length >= partialMin) return { status: 'partial', label: 'Частично', points: POINTS_PER_PARTIAL };
+      return { status: 'wrong', label: 'Неправильно', points: 0 };
+    }
+    async function checkAnswer(answer, encounter) {
+      try {
+        const response = await fetch('/api/check-answer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ encounter_id: encounter.id, answer_text: answer })
+        });
+        if (!response.ok) throw new Error('API is unavailable');
+        const data = await response.json();
+        return {
+          status: data.status || 'wrong',
+          label: data.status_label || 'Неправильно',
+          points: Number(data.points || 0),
+          evaluator: data.evaluator || 'server'
+        };
+      } catch (error) {
+        return { ...evaluateAnswer(answer, encounter), evaluator: 'local' };
+      }
+    }
+
+    function isBlocked(x, y) {
+      const px = x / MAP.w * 100;
+      const py = y / MAP.h * 100;
+      if (px < 2 || px > 98 || py < 4 || py > 96) return true;
+      return false;
+    }
+    function tryMove(dx, dy) {
+      const nx = game.player.x + dx;
+      const ny = game.player.y + dy;
+      if (!isBlocked(nx, game.player.y)) game.player.x = nx;
+      if (!isBlocked(game.player.x, ny)) game.player.y = ny;
+    }
+    function overlayOpen() { return !els.modal.classList.contains('hidden'); }
+
+    function buildEntities() {
+      game.entities = [];
+      els.entities.innerHTML = '';
+      els.minimap.querySelectorAll('.mini-dot').forEach(dot => dot.remove());
+      for (const encounter of ENCOUNTERS) {
+        addEntity({
+          kind: 'philosopher',
+          id: 'ph-' + encounter.id,
+          encounter,
+          x: pctX(encounter.map_x),
+          y: pctY(encounter.map_y),
+          radius: 120
+        });
+        addEntity({
+          kind: 'hint',
+          id: 'hint-' + encounter.id,
+          encounter,
+          x: pctX(encounter.entry_x),
+          y: pctY(encounter.entry_y),
+          radius: 170
+        });
+      }
+    }
+
+    function addEntity(entity) {
+      const isPhilosopher = entity.kind === 'philosopher';
+      const done = isPhilosopher ? game.state.completed[entity.encounter.id] : game.state.hints[entity.encounter.id];
+      const node = document.createElement('div');
+      node.className = isPhilosopher ? 'entity' : 'hint-entity';
+      if (done) node.classList.add('done');
+      node.style.left = entity.x + 'px';
+      node.style.top = entity.y + 'px';
+      node.style.zIndex = String(Math.round(entity.y));
+      node.dataset.entityId = entity.id;
+      node.innerHTML = isPhilosopher
+        ? `<div class="npc-sprite ${entity.encounter.avatar_class}"><span class="npc-head"></span><span class="npc-body"></span></div>`
+        : `<div class="hint-marker"><span>${escapeHtml(entity.encounter.building)}</span><small>${done ? 'открыта' : 'подсказка'}</small></div>`;
+      els.entities.appendChild(node);
+      entity.node = node;
+      game.entities.push(entity);
+
+      const dot = document.createElement('div');
+      dot.className = 'mini-dot';
+      dot.style.left = (entity.x / MAP.w * 100) + '%';
+      dot.style.top = (entity.y / MAP.h * 100) + '%';
+      dot.style.background = isPhilosopher ? 'var(--gold)' : 'var(--green)';
+      els.minimap.appendChild(dot);
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+    }
+
+    function updateHud() {
+      const answered = Object.keys(game.state.completed).length;
+      const hints = Object.keys(game.state.hints).length;
+      els.scoreHud.textContent = 'Очки: ' + game.state.score;
+      els.progressHud.textContent = `Ответы: ${answered} / ${ENCOUNTERS.length}`;
+      els.hintHud.textContent = `Подсказки: ${hints} / ${ENCOUNTERS.length}`;
+    }
+
+    function updateNear() {
+      let best = null;
+      let bestDist = Infinity;
+      for (const entity of game.entities) {
+        const dist = Math.hypot(entity.x - game.player.x, entity.y - game.player.y);
+        entity.node.classList.remove('near');
+        if (dist < entity.radius && dist < bestDist) {
+          best = entity;
+          bestDist = dist;
+        }
+      }
+      game.near = best;
+      if (best) {
+        best.node.classList.add('near');
+        if (best.kind === 'philosopher') {
+          els.prompt.innerHTML = `<b>${escapeHtml(best.encounter.speaker)}</b>: нажмите <b>E</b>, чтобы поговорить.`;
+        } else {
+          els.prompt.innerHTML = `<b>${escapeHtml(best.encounter.building)}</b>: нажмите <b>E</b>, чтобы войти за подсказкой.`;
+        }
+      } else {
+        els.prompt.textContent = 'Идите к философу или месту подсказки. Рядом появится подсказка: нажмите E.';
+      }
+    }
+
+    function updateCamera() {
+      const vw = els.viewport.clientWidth;
+      const vh = els.viewport.clientHeight;
+      game.cam.x = Math.max(0, Math.min(MAP.w - vw, game.player.x - vw / 2));
+      game.cam.y = Math.max(0, Math.min(MAP.h - vh, game.player.y - vh / 2));
+      els.world.style.transform = `translate(${-game.cam.x}px, ${-game.cam.y}px)`;
+      els.player.style.left = game.player.x + 'px';
+      els.player.style.top = game.player.y + 'px';
+      els.player.classList.toggle('walking', game.player.moving);
+      els.miniPlayer.style.left = (game.player.x / MAP.w * 100) + '%';
+      els.miniPlayer.style.top = (game.player.y / MAP.h * 100) + '%';
+    }
+
+    function loop(now) {
+      if (!game.started) return;
+      const dt = Math.min((now - (game.lastTime || now)) / 1000, 0.05);
+      game.lastTime = now;
+      let dx = 0;
+      let dy = 0;
+      if (!overlayOpen()) {
+        if (game.keys.KeyA || game.keys.ArrowLeft) dx -= 1;
+        if (game.keys.KeyD || game.keys.ArrowRight) dx += 1;
+        if (game.keys.KeyW || game.keys.ArrowUp) dy -= 1;
+        if (game.keys.KeyS || game.keys.ArrowDown) dy += 1;
+      }
+      const len = Math.hypot(dx, dy);
+      game.player.moving = false;
+      if (len > 0) {
+        game.target = null;
+        const speed = 285;
+        tryMove(dx / len * speed * dt, dy / len * speed * dt);
+        game.player.moving = true;
+      } else if (game.target && !overlayOpen()) {
+        const tx = game.target.x - game.player.x;
+        const ty = game.target.y - game.player.y;
+        const dist = Math.hypot(tx, ty);
+        if (dist < 8) {
+          game.target = null;
+        } else {
+          const speed = 255;
+          const step = Math.min(speed * dt, dist);
+          tryMove(tx / dist * step, ty / dist * step);
+          game.player.moving = true;
+        }
+      }
+      updateNear();
+      updateCamera();
+      game.raf = requestAnimationFrame(loop);
+    }
+
+    function startGame(reset = false) {
+      if (reset) {
+        game.state = defaultState();
+        saveState();
+      }
+      els.intro.classList.add('hidden');
+      els.game.classList.remove('hidden');
+      game.started = true;
+      buildEntities();
+      updateHud();
+      setTimeout(() => els.viewport.focus(), 0);
+      cancelAnimationFrame(game.raf);
+      game.lastTime = 0;
+      game.raf = requestAnimationFrame(loop);
+    }
+
+    function interact() {
+      if (!game.near || overlayOpen()) return;
+      if (game.near.kind === 'philosopher') openPhilosopher(game.near.encounter);
+      else openHintRoom(game.near.encounter);
+    }
+
+    function openPhilosopher(encounter) {
+      const hasHint = !!game.state.hints[encounter.id];
+      const completed = !!game.state.completed[encounter.id];
+      const saved = game.state.answers[encounter.id];
+      els.modal.innerHTML = `
+        <article class="modal-card">
+          <div class="scene ${encounter.scene_class || 'scene-library'}">
+            <div class="scene-box">
+              <p class="eyebrow">${escapeHtml(encounter.role)}</p>
+              <h2>${escapeHtml(encounter.speaker)}</h2>
+              <p>${escapeHtml(encounter.greeting)}</p>
+              <div class="hint-box"><b>Вопрос:</b><br>${escapeHtml(encounter.question)}</div>
+              ${hasHint ? `<details class="hint-box"><summary><b>Подсказка открыта</b></summary><p>${escapeHtml(encounter.hint)}</p></details>` : `<div class="hint-box">Подсказка находится отдельно на карте: <b>${escapeHtml(encounter.building)}</b>.</div>`}
+              ${completed ? `<div class="verdict ${saved?.status || 'partial'}"><b>Ответ уже сохранён:</b> ${escapeHtml(saved?.label || 'Сохранено')}</div>` : `
+                <label class="eyebrow" for="answerText">Ваш ответ</label>
+                <textarea id="answerText" placeholder="Напишите ответ своими словами."></textarea>
+                <div id="answerResult"></div>
+              `}
+              <div class="dialogue-actions">
+                ${completed ? '' : '<button class="primary-btn" id="answerBtn" type="button">Ответить</button>'}
+                <button class="secondary-btn" id="closeModalBtn" type="button">Вернуться к карте</button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      els.modal.classList.remove('hidden');
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      const answerBtn = document.getElementById('answerBtn');
+      if (answerBtn) {
+        answerBtn.addEventListener('click', async () => {
+          const text = document.getElementById('answerText').value.trim();
+          const box = document.getElementById('answerResult');
+          if (text.length < 3) {
+            box.innerHTML = '<div class="verdict wrong">Напишите ответ хотя бы несколькими словами.</div>';
+            return;
+          }
+          answerBtn.disabled = true;
+          answerBtn.textContent = 'Проверяю...';
+          const result = await checkAnswer(text, encounter);
+          game.state.score += result.points;
+          if (result.status === 'correct') game.state.correct += 1;
+          else if (result.status === 'partial') game.state.partial += 1;
+          else game.state.wrong += 1;
+          game.state.completed[encounter.id] = true;
+          game.state.answers[encounter.id] = { text, status: result.status, label: result.label };
+          saveState();
+          updateHud();
+          buildEntities();
+          box.innerHTML = `<div class="verdict ${result.status}"><b>Ответ сохранён.</b><br>${result.label}.</div>`;
+          answerBtn.disabled = true;
+          answerBtn.textContent = 'Ответить';
+        });
+      }
+    }
+
+    function openHintRoom(encounter) {
+      const found = new Set(game.state.found[encounter.id] || []);
+      const objects = encounter.hint_objects || [];
+      els.modal.innerHTML = `
+        <article class="modal-card">
+          <div class="hint-room" id="hintRoom">
+            ${objects.map(obj => `
+              <button class="hidden-object object-${obj.id} ${found.has(obj.id) ? 'found' : ''}" data-object-id="${obj.id}" style="--x:${obj.x}%; --y:${obj.y}%; --size:${obj.size}; --rotate:${obj.rotate}deg;" aria-label="Найти ${escapeHtml(obj.label)}">
+                <img src="static/img/items/${escapeHtml(obj.asset)}" alt="">
+              </button>
+            `).join('')}
+            <div class="hint-panel">
+              <p class="eyebrow">Комната подсказки</p>
+              <h2>${escapeHtml(encounter.building)}</h2>
+              <p>Найдите три предмета. После этого откроется подсказка к вопросу философа.</p>
+              <div class="object-list" id="objectList">
+                ${objects.map(obj => `<span data-label-id="${obj.id}" class="${found.has(obj.id) ? 'found' : ''}">${escapeHtml(obj.label)}</span>`).join('')}
+              </div>
+              <div id="hintResult">${game.state.hints[encounter.id] ? `<div class="hint-box"><b>Подсказка:</b><br>${escapeHtml(encounter.hint)}</div>` : ''}</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <span id="foundCount">Найдено: ${found.size} / ${objects.length}</span>
+            <button class="secondary-btn" id="closeModalBtn" type="button">Вернуться к карте</button>
+          </div>
+        </article>`;
+      els.modal.classList.remove('hidden');
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      els.modal.querySelectorAll('[data-object-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.objectId;
+          const current = new Set(game.state.found[encounter.id] || []);
+          current.add(id);
+          game.state.found[encounter.id] = Array.from(current);
+          btn.classList.add('found');
+          const label = els.modal.querySelector(`[data-label-id="${CSS.escape(id)}"]`);
+          if (label) label.classList.add('found');
+          document.getElementById('foundCount').textContent = `Найдено: ${current.size} / ${objects.length}`;
+          if (current.size >= objects.length) {
+            game.state.hints[encounter.id] = true;
+            saveState();
+            updateHud();
+            buildEntities();
+            document.getElementById('hintResult').innerHTML = `<div class="hint-box"><b>Подсказка открыта:</b><br>${escapeHtml(encounter.hint)}</div>`;
+          } else {
+            saveState();
+          }
+        });
+      });
+    }
+
+    function closeModal() {
+      els.modal.classList.add('hidden');
+      els.modal.innerHTML = '';
+      els.viewport.focus();
+    }
+
+    els.startBtn.addEventListener('click', () => startGame(false));
+    els.resetBtn.addEventListener('click', () => {
+      if (confirm('Начать игру заново?')) {
+        game.player.x = pctX(8);
+        game.player.y = pctY(82);
+        startGame(true);
+      }
+    });
+    els.viewport.addEventListener('click', event => {
+      if (overlayOpen()) return;
+      const rect = els.viewport.getBoundingClientRect();
+      const x = event.clientX - rect.left + game.cam.x;
+      const y = event.clientY - rect.top + game.cam.y;
+      if (!isBlocked(x, y)) game.target = { x, y };
+    });
+    window.addEventListener('keydown', event => {
+      game.keys[event.code] = true;
+      if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)) event.preventDefault();
+      if ((event.code === 'KeyE' || event.code === 'Enter' || event.code === 'NumpadEnter') && !overlayOpen()) {
+        event.preventDefault();
+        interact();
+      }
+      if (event.code === 'Escape' && overlayOpen()) closeModal();
+    });
+    window.addEventListener('keyup', event => { game.keys[event.code] = false; });
+    window.addEventListener('resize', updateCamera);
+    window.__philosophyGame = { game, interact, updateNear, updateCamera, openPhilosopher, openHintRoom, closeModal };
+  </script>
+</body>
+</html>
